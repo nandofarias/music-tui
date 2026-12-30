@@ -9,6 +9,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
 
+	"github.com/nandofarias/music-tui/internal/cover"
 	"github.com/nandofarias/music-tui/internal/download"
 	"github.com/nandofarias/music-tui/internal/echo"
 	"github.com/nandofarias/music-tui/internal/library"
@@ -349,11 +350,11 @@ func (m Model) previewCover() (want, bool) {
 	if t, ok := m.selectedTrack(); ok && t.Cover {
 		path = t.Path
 	}
-	h := min(w/2, m.bodyHeight()*45/100)
+	cw, h := cover.Fit(w, m.bodyHeight()*45/100, m.ratio)
 	if path == "" || h < 4 {
 		return want{}, false
 	}
-	return want{path, h * 2, h}, true
+	return want{path, cw, h}, true
 }
 
 func (m Model) wanted() []want {

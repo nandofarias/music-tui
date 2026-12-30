@@ -7,16 +7,18 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/muesli/termenv"
+
+	"github.com/nandofarias/music-tui/internal/cover"
 )
 
 func (m Model) playingWidths() (left, middle, right int) {
 	w := m.width
 	switch {
 	case w >= 130:
-		left = min(w*32/100, m.bodyHeight()*2-10)
+		left = min(w*32/100, int(float64(m.bodyHeight()-6)*m.ratio)+4)
 		right = w * 32 / 100
 	case w >= 76:
-		left = min(w*42/100, m.bodyHeight()*2-10)
+		left = min(w*42/100, int(float64(m.bodyHeight()-6)*m.ratio)+4)
 	}
 	left = max(0, left)
 	return left, w - left - right, right
@@ -33,11 +35,11 @@ func (m Model) queueBox() (x, w, h int) {
 func (m Model) playingCover() (want, bool) {
 	t, ok := m.current()
 	left, _, _ := m.playingWidths()
-	h := min((left-4)/2, m.bodyHeight()-6)
+	cw, h := cover.Fit(left-4, m.bodyHeight()-6, m.ratio)
 	if !ok || !t.Cover || h < 4 || lipgloss.ColorProfile() == termenv.Ascii || m.form != nil {
 		return want{}, false
 	}
-	return want{t.Path, h * 2, h}, true
+	return want{t.Path, cw, h}, true
 }
 
 func (m Model) playingLines(w, h int) []string {

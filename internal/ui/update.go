@@ -39,6 +39,7 @@ func (m *Model) handle(msg tea.Msg) tea.Cmd {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		m.ratio = m.opts.Cell()
 	case frameMsg:
 		m.frameNo++
 		m.ticking = m.busy()

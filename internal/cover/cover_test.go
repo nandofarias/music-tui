@@ -38,6 +38,24 @@ func TestUploadIsChunkedAndWrappedForTmux(t *testing.T) {
 	}
 }
 
+func TestFitKeepsACoverSquareInAnyCell(t *testing.T) {
+	for _, c := range []struct{ cols, rows, width, height, w, h int }{
+		{100, 50, 1000, 1000, 40, 20}, {137, 55, 2466, 2695, 40, 15}, {100, 50, 0, 0, 40, 20}, {100, 50, 1000, 20000, 40, 20},
+	} {
+		if w, h := Fit(40, 30, ratio(c.cols, c.rows, c.width, c.height)); w != c.w || h != c.h {
+			t.Fatalf("%+v: got %dx%d", c, w, h)
+		}
+	}
+	for out, want := range map[string][2]int{"18 49\n": {18, 49}, " \n": {0, 0}, "": {0, 0}} {
+		if w, h := tmuxCell(out); w != want[0] || h != want[1] {
+			t.Fatalf("%q: got %dx%d", out, w, h)
+		}
+	}
+	if w, h := Fit(40, 10, 2.5); w != 25 || h != 10 {
+		t.Fatalf("got %dx%d", w, h)
+	}
+}
+
 func TestDecodeRejectsJunk(t *testing.T) {
 	for _, b := range [][]byte{nil, []byte("junk")} {
 		if _, err := Decode(b); err == nil {

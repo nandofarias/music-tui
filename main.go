@@ -59,6 +59,7 @@ func run() error {
 		Player:    player.New(player.Mpv()),
 		Downloads: download.New(config.MusicDL, config.Library),
 		Images:    cover.Detect(config.Images, os.Getenv),
+		Cell:      func() float64 { return cover.CellRatio(os.Stdout, os.Getenv) },
 		Out:       os.Stdout,
 		Reveal:    reveal,
 		Eject:     eject,

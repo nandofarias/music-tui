@@ -56,6 +56,7 @@ type Options struct {
 	Player    Player
 	Downloads Downloader
 	Images    cover.Mode
+	Cell      func() float64
 	Out       io.Writer
 	Reveal    func(path string) error
 	Eject     func(mount string) error
@@ -114,6 +115,7 @@ type Model struct {
 	pick    int
 
 	covers  *covers
+	ratio   float64
 	filter  string
 	typing  bool
 	preview int
@@ -138,6 +140,9 @@ func New(o Options) Model {
 	if o.Reveal == nil {
 		o.Reveal = func(string) error { return nil }
 	}
+	if o.Cell == nil {
+		o.Cell = func() float64 { return 2 }
+	}
 	if o.Eject == nil {
 		o.Eject = func(string) error { return nil }
 	}
@@ -146,6 +151,7 @@ func New(o Options) Model {
 	}
 	m := Model{opts: o, width: 120, height: 40, scanning: true, devLoading: true, phases: map[int]download.Phase{},
 		covers: newCovers(o.Images, o.Out), syncer: newSyncer(), serial: newSerial(o.Frozen)}
+	m.ratio = o.Cell()
 	m.play = o.Player.State()
 	m.play.Volume = o.State.Volume
 	m.ticking = !o.Frozen
