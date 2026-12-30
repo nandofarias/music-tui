@@ -343,7 +343,7 @@ func coverPath(tracks []library.Track) string {
 func (m Model) previewCover() (want, bool) {
 	a, ok := m.previewAlbum()
 	w := m.previewWidth() - 4
-	if !ok || w < 10 || lipgloss.ColorProfile() == termenv.Ascii || m.form != nil {
+	if !ok || w < 10 || lipgloss.ColorProfile() == termenv.Ascii || m.form != nil || m.fix != nil {
 		return want{}, false
 	}
 	path := coverPath(a.Tracks)
@@ -411,7 +411,7 @@ func (m Model) previewLines(w, h int) []string {
 	}
 	out = append(out, styleFaint.Render(trunc(strings.Join(facts, " · "), w)))
 	if n := a.ToFix(); n > 0 && m.tab == Library {
-		out = append(out, styleWarning.Render(trunc(plural(n, "track")+" with tags to fix: e", w)))
+		out = append(out, styleWarning.Render(trunc(plural(n, "track")+" with tags to fix: F", w)))
 	}
 	if n := len(a.Tracks) - a.WithCover(); n > 0 {
 		out = append(out, styleWarning.Render(plural(n, "track")+" with no cover"))

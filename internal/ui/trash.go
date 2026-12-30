@@ -71,6 +71,8 @@ func (m *Model) trash() tea.Cmd {
 	switch {
 	case m.syncer.has(a.Key()):
 		return m.say("it is syncing: wait, or stop it with K")
+	case m.fixer.has(a.Dir):
+		return m.say("it is being fixed: wait, or stop it with K")
 	case m.downloadingInto(a.Dir):
 		return m.say("it is still downloading")
 	}

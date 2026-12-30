@@ -21,6 +21,7 @@
 Owning your music means a loop of small chores: find the album, repair the tags, copy it to the player, wonder what is already there. music-tui puts the whole loop in one keyboard-driven app.
 
 - **Real cover art** in Ghostty and kitty, even inside tmux. Colored blocks everywhere else.
+- **One key to repair an album**: official titles and order, lyrics, missing songs. You review it first.
 - **Lyrics that follow the song**, read from `.lrc` files.
 - **A library that tells you what it needs**: tags to fix, missing lyrics, albums not on the player yet.
 - **Sync that survives a pulled cable.** Your old copy stays until the new one is verified.
@@ -40,6 +41,23 @@ The cover, the lyrics and the queue. Seek with the arrows, skip with `<` and `>`
 Every album with its tags, lyrics and sync state. Filter with `/`: accents do not matter, so `eletrica` finds *Saudade Elétrica*.
 
 <img src="docs/images/library.png" alt="The Library tab with a list of albums and a cover preview">
+
+### Fix
+
+Press `F` and the app compares the album with its official track list, then shows everything it would change before it touches a file: titles, order, artists, year, file names, lyrics, and songs that are missing or the wrong version. Downloads go in only when their length matches, and whatever they replace goes to the Trash.
+
+```text
+Fix  Paper Lanterns
+Night Ferry - Paper Lanterns  2024 · 8 official tracks · from Deezer
+
+      #  Title                 Length  What changes
+      1  Harbour Lights          3:12  ok
+  ✓   2  Last Boat Home          4:05  was 3, title
+  ✓   3  Paper Lanterns          3:40  was 2
+  ✓   4  Undertow                3:21  missing: download it
+  ·   -  Two Tickets (Video)     3:58  extra copy of 5
+  ✓   -  Best of Night Ferry  2:31:07  extra, looks like a mix: to the Trash
+```
 
 ### Tags
 
@@ -69,7 +87,7 @@ music-tui
 
 `mpv` plays the music. `metaflac` (from `flac`) and `ffmpeg` write the tags. It reads FLAC, MP3 and M4A files.
 
-The Downloads tab runs a script called `music-dl`. Mine is [in my dotfiles](https://github.com/nandofarias/dotfiles/blob/main/.local/bin/music-dl). Everything else works without it.
+The Downloads tab runs a script called `music-dl`. Mine is [in my dotfiles](https://github.com/nandofarias/dotfiles/blob/main/.local/bin/music-dl). Everything else works without it, except that `F` needs [yt-dlp](https://github.com/yt-dlp/yt-dlp) to download missing songs.
 
 > Built on macOS for a Snowsky Echo Mini. Any player that mounts as a disk should work: set its path in the config.
 
@@ -88,6 +106,7 @@ The Downloads tab runs a script called `music-dl`. Mine is [in my dotfiles](http
 
 | Manage | |
 |---|---|
+| `F` | fix the whole album: tags, order, lyrics, missing and wrong songs |
 | `e` | edit tags |
 | `n` | download; `tab` switches between album and song |
 | `s` `S` | sync this album, or all missing and changed ones |

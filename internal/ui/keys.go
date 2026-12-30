@@ -45,12 +45,13 @@ var registry = []entry{
 		Library: "play the album, or from this track", Echo: "play your copy"}},
 	{id: "add", keys: []string{"a"}, label: "a", desc: "add to the queue", tabs: on(Library, Echo), group: groupTab},
 	{id: "edit", keys: []string{"e"}, label: "e", desc: "edit tags", tabs: on(Library), group: groupTab},
+	{id: "fix", keys: []string{"F"}, label: "F", desc: "fix the album: tags, order, lyrics, songs", tabs: on(Library), group: groupTab},
 	{id: "sync", keys: []string{"s"}, label: "s", desc: "sync to the Echo Mini", tabs: on(Library, Echo), group: groupTab},
 	{id: "syncall", keys: []string{"S"}, label: "S", desc: "sync all missing and changed", tabs: on(Library, Echo), group: groupTab},
 	{id: "eject", keys: []string{"E"}, label: "E", desc: "eject the Echo Mini", tabs: every, group: groupTab},
 	{id: "retry", keys: []string{"r"}, label: "r", desc: "retry", tabs: on(Downloads), group: groupTab},
 	{id: "stop", keys: []string{"K"}, label: "K", desc: "stop", tabs: on(Library, Downloads, Echo), group: groupTab, per: map[Tab]string{
-		Library: "stop the sync", Echo: "stop the sync", Downloads: "stop the download"}},
+		Library: "stop the fix or the sync", Echo: "stop the sync", Downloads: "stop the download"}},
 	{id: "remove", keys: []string{"x"}, label: "x", desc: "remove", tabs: every, group: groupTab, per: map[Tab]string{
 		Library: "move the album or track to the Trash (asks)", Playing: "remove from the queue", Downloads: "remove from this list", Echo: "delete from the Echo Mini (asks)"}},
 	{id: "all", keys: []string{"X"}, label: "X", desc: "clear the queue (asks)", tabs: on(Playing), group: groupTab},

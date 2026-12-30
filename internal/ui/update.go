@@ -24,6 +24,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 	cmds = append(cmds, m.handle(msg))
 	m.clamp()
+	m.clampFix()
 	m.loadWords()
 	for _, w := range m.wanted() {
 		cmds = append(cmds, m.covers.load(w))
@@ -93,6 +94,12 @@ func (m *Model) handle(msg tea.Msg) tea.Cmd {
 			note = m.fail(msg.err.Error())
 		}
 		return tea.Batch(note, m.scan())
+	case fixFoundMsg:
+		return m.fixFound(msg)
+	case fixStepMsg:
+		return m.waitFix()
+	case fixedMsg:
+		return m.fixed(msg)
 	case trashedMsg:
 		return m.trashed(msg)
 	case deletedMsg:
@@ -280,6 +287,8 @@ func (m *Model) key(msg tea.KeyMsg) tea.Cmd {
 		return m.formKey(msg)
 	case m.fetch != nil:
 		return m.fetchKey(msg)
+	case m.fix != nil:
+		return m.fixKey(k)
 	case m.typing:
 		return m.filterKey(msg)
 	}
@@ -387,6 +396,8 @@ func (m *Model) do(id string) tea.Cmd {
 		return m.enqueue()
 	case "edit":
 		return m.edit()
+	case "fix":
+		return m.openFix()
 	case "new":
 		in := textinput.New()
 		in.Prompt = ""
@@ -448,6 +459,9 @@ func (m *Model) quit() tea.Cmd {
 	}
 	if m.syncer.active() {
 		busy = append(busy, "the sync")
+	}
+	if m.fixer.active() {
+		busy = append(busy, "the fix")
 	}
 	if len(busy) == 0 {
 		return tea.Quit
@@ -688,8 +702,12 @@ func (m *Model) stop() tea.Cmd {
 		}
 		return m.say("nothing is running here")
 	}
+	if m.tab == Library && m.fixer.active() {
+		m.fixer.stop()
+		return m.say("stopping the fix; what is done stays")
+	}
 	if !m.syncer.active() {
-		return m.say("no sync is running")
+		return m.say("nothing is running here")
 	}
 	m.syncer.stop()
 	return m.say("stopping the sync")
@@ -770,6 +788,9 @@ func (m *Model) sync() tea.Cmd {
 	}
 	if m.syncer.has(a.Key()) {
 		return m.say("it is already syncing")
+	}
+	if m.fixer.has(a.Dir) {
+		return m.say("it is being fixed: sync it after")
 	}
 	status, _ := m.device.Compare(a)
 	if status == echo.Synced {

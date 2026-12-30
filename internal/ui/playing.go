@@ -36,7 +36,7 @@ func (m Model) playingCover() (want, bool) {
 	t, ok := m.current()
 	left, _, _ := m.playingWidths()
 	cw, h := cover.Fit(left-4, m.bodyHeight()-6, m.ratio)
-	if !ok || !t.Cover || h < 4 || lipgloss.ColorProfile() == termenv.Ascii || m.form != nil {
+	if !ok || !t.Cover || h < 4 || lipgloss.ColorProfile() == termenv.Ascii || m.form != nil || m.fix != nil {
 		return want{}, false
 	}
 	return want{t.Path, cw, h}, true

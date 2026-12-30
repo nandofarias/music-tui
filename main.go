@@ -12,9 +12,12 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
+	"github.com/nandofarias/music-tui/internal/catalog"
 	"github.com/nandofarias/music-tui/internal/cover"
 	"github.com/nandofarias/music-tui/internal/download"
+	"github.com/nandofarias/music-tui/internal/lyrics"
 	"github.com/nandofarias/music-tui/internal/player"
+	"github.com/nandofarias/music-tui/internal/repair"
 	"github.com/nandofarias/music-tui/internal/store"
 	"github.com/nandofarias/music-tui/internal/ui"
 )
@@ -75,6 +78,8 @@ func run() error {
 		Images:    cover.Detect(config.Images, os.Getenv),
 		Cell:      func() float64 { return cover.CellRatio(os.Stdout, os.Getenv) },
 		Out:       os.Stdout,
+		Catalog:   catalog.New(),
+		Repair:    repair.Tools{Trash: trash, Fetch: repair.YouTube("yt-dlp"), Lyrics: lyrics.NewFinder().Find},
 		Reveal:    reveal,
 		Eject:     eject,
 		Trash:     trash,

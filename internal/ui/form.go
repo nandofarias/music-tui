@@ -57,6 +57,9 @@ func (m *Model) edit() tea.Cmd {
 	if !ok {
 		return m.say("nothing to edit here")
 	}
+	if m.fixer.has(a.Dir) {
+		return m.say("it is being fixed")
+	}
 	f := &form{title: a.Name, album: true, tracks: a.Tracks}
 	names := []tags.Field{tags.AlbumArtist, tags.Album, tags.Year}
 	values := map[tags.Field]string{tags.AlbumArtist: a.Artist, tags.Album: a.Name, tags.Year: a.Year}

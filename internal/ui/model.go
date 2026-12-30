@@ -19,6 +19,7 @@ import (
 	"github.com/nandofarias/music-tui/internal/library"
 	"github.com/nandofarias/music-tui/internal/lyrics"
 	"github.com/nandofarias/music-tui/internal/player"
+	"github.com/nandofarias/music-tui/internal/repair"
 	"github.com/nandofarias/music-tui/internal/store"
 )
 
@@ -59,6 +60,8 @@ type Options struct {
 	Images    cover.Mode
 	Cell      func() float64
 	Out       io.Writer
+	Catalog   Catalog
+	Repair    repair.Tools
 	Reveal    func(path string) error
 	Trash     func(paths ...string) error
 	Eject     func(mount string) error
@@ -124,6 +127,8 @@ type Model struct {
 	help    bool
 	ask     *question
 	form    *form
+	fix     *fixView
+	fixer   *fixer
 	fetch   *fetch
 
 	status    string
@@ -155,7 +160,7 @@ func New(o Options) Model {
 		o.Out = io.Discard
 	}
 	m := Model{opts: o, width: 120, height: 40, scanning: true, devLoading: true, phases: map[int]download.Phase{},
-		covers: newCovers(o.Images, o.Out), syncer: newSyncer(), serial: newSerial(o.Frozen)}
+		covers: newCovers(o.Images, o.Out), syncer: newSyncer(), fixer: newFixer(), serial: newSerial(o.Frozen)}
 	m.ratio = o.Cell()
 	m.play = o.Player.State()
 	m.play.Volume = o.State.Volume
@@ -200,7 +205,7 @@ type (
 func (m Model) Init() tea.Cmd {
 	cmds := []tea.Cmd{m.scan(), m.scanDevice(), m.restoreVolume()}
 	if !m.opts.Frozen {
-		cmds = append(cmds, m.waitPlayer(), m.waitDownloads(), m.waitSync(), m.serial.wait(), m.watchMount(), frame())
+		cmds = append(cmds, m.waitPlayer(), m.waitDownloads(), m.waitSync(), m.waitFix(), m.serial.wait(), m.watchMount(), frame())
 	}
 	return tea.Batch(cmds...)
 }
@@ -253,7 +258,7 @@ func frame() tea.Cmd {
 }
 
 func (m Model) busy() bool {
-	return m.scanning || m.devLoading || m.ejecting || m.syncer.active() || m.opts.Downloads.Active() > 0
+	return m.scanning || m.devLoading || m.ejecting || m.fixer.active() || (m.fix != nil && m.fix.loading) || m.syncer.active() || m.opts.Downloads.Active() > 0
 }
 
 var frames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}
@@ -455,7 +460,7 @@ func (m Model) pending() []library.Album {
 	var out []library.Album
 	if m.device.Mounted {
 		for _, a := range m.albums {
-			if s, _ := m.device.Compare(a); s != echo.Synced && !m.syncer.has(a.Key()) {
+			if s, _ := m.device.Compare(a); s != echo.Synced && !m.syncer.has(a.Key()) && !m.fixer.has(a.Dir) {
 				out = append(out, a)
 			}
 		}
@@ -496,7 +501,9 @@ func (m Model) Close() {
 	store.SaveState(m.opts.StatePath, m.snapshot())
 	m.opts.Downloads.Close()
 	m.syncer.stop()
+	m.fixer.stop()
 	m.syncer.drain()
+	m.fixer.idle.Wait()
 	m.opts.Player.Close()
 	m.covers.drop()
 }

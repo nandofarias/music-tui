@@ -184,6 +184,15 @@ func (m Model) right(size int) string {
 		}
 		parts = append(parts, styleOpen.Render(text))
 	}
+	if name, step, ok := m.fixer.now(); ok && size < 2 {
+		text := m.spin() + " fixing"
+		if size == 0 {
+			text += " " + trunc(name, 20) + ": " + trunc(step, 36)
+		} else {
+			text += ": " + trunc(step, 28)
+		}
+		parts = append(parts, styleOpen.Render(text))
+	}
 	if m.device.Mounted {
 		text := "●"
 		if m.ejecting {
@@ -226,6 +235,8 @@ func (m Model) View() string {
 	switch {
 	case m.form != nil:
 		body = m.formLines(w, h)
+	case m.fix != nil:
+		body = m.fixLines(w, h)
 	case m.helpOver():
 		body = m.helpLines()[1:]
 	default:
@@ -338,7 +349,7 @@ func (m Model) hints() []hint {
 		if m.inside != "" {
 			return []hint{{"enter", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"x", "delete"}, {"esc", "albums"}, {"/", "filter"}}
 		}
-		return []hint{{"enter", "open"}, {"p", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"x", "delete"}, {"n", "download"}, {"/", "filter"}}
+		return []hint{{"enter", "open"}, {"p", "play"}, {"a", "queue"}, {"F", "fix"}, {"e", "edit tags"}, {"s", "sync"}, {"x", "delete"}, {"n", "download"}, {"/", "filter"}}
 	case Playing:
 		return []hint{{"space", "pause"}, {"enter", "play"}, {"</>", "skip"}, {"←/→", "seek"}, {"x", "remove"}, {"shift+↑/↓", "move"}}
 	case Downloads:
@@ -416,6 +427,10 @@ func (m Model) footer() string {
 		in.Width = max(10, m.width-lipgloss.Width(label)-lipgloss.Width(tail)-2)
 		return m.bar(label + in.View() + tail)
 	}
+	hints := m.hints()
+	if m.fix != nil {
+		hints = m.fixHints()
+	}
 	left := onBar(styleText).Render(" ")
 	if m.typing || m.filter != "" {
 		cursor := ""
@@ -429,10 +444,10 @@ func (m Model) footer() string {
 		left += onBar(styleError).Render(m.status)
 	case m.status != "":
 		left += onBar(styleText).Render(m.status)
-	case !m.typing && m.filter == "" && m.count() > 0:
+	case !m.typing && m.filter == "" && m.count() > 0 && m.fix == nil:
 		left += onBar(styleFaint).Render(fmt.Sprintf("%d/%d", m.cursor[m.tab]+1, m.count()))
 	}
-	right := hintBar(m.hints(), max(8, m.width-lipgloss.Width(left)-2))
+	right := hintBar(hints, max(8, m.width-lipgloss.Width(left)-2))
 	if lipgloss.Width(left)+lipgloss.Width(right) > m.width {
 		left = ansi.Truncate(left, max(0, m.width-lipgloss.Width(right)-1), "…")
 	}
