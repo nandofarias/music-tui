@@ -93,7 +93,7 @@ The Downloads tab runs a script called `music-dl`. Mine is [in my dotfiles](http
 | `s` `S` | sync this album, or all missing and changed ones |
 | `E` | eject the player, so it is safe to unplug |
 | `K` | stop the sync or the download |
-| `x` | remove from the queue, the list or the player |
+| `x` | move an album or track to the Trash; on other tabs, remove from the queue, the list or the player |
 | `o` | show in Finder |
 
 | Move | |

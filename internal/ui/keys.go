@@ -51,8 +51,8 @@ var registry = []entry{
 	{id: "retry", keys: []string{"r"}, label: "r", desc: "retry", tabs: on(Downloads), group: groupTab},
 	{id: "stop", keys: []string{"K"}, label: "K", desc: "stop", tabs: on(Library, Downloads, Echo), group: groupTab, per: map[Tab]string{
 		Library: "stop the sync", Echo: "stop the sync", Downloads: "stop the download"}},
-	{id: "remove", keys: []string{"x"}, label: "x", desc: "remove", tabs: on(Playing, Downloads, Echo), group: groupTab, per: map[Tab]string{
-		Playing: "remove from the queue", Downloads: "remove from this list", Echo: "delete from the Echo Mini (asks)"}},
+	{id: "remove", keys: []string{"x"}, label: "x", desc: "remove", tabs: every, group: groupTab, per: map[Tab]string{
+		Library: "move the album or track to the Trash (asks)", Playing: "remove from the queue", Downloads: "remove from this list", Echo: "delete from the Echo Mini (asks)"}},
 	{id: "all", keys: []string{"X"}, label: "X", desc: "clear the queue (asks)", tabs: on(Playing), group: groupTab},
 	{id: "moveup", keys: []string{"shift+up"}, label: "shift+↑", desc: "move up in the queue", tabs: on(Playing), group: groupTab},
 	{id: "movedown", keys: []string{"shift+down"}, label: "shift+↓", desc: "move down in the queue", tabs: on(Playing), group: groupTab},

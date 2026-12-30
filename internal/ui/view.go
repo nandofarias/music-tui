@@ -336,9 +336,9 @@ func (m Model) hints() []hint {
 	switch m.tab {
 	case Library:
 		if m.inside != "" {
-			return []hint{{"enter", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"esc", "albums"}, {"/", "filter"}}
+			return []hint{{"enter", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"x", "delete"}, {"esc", "albums"}, {"/", "filter"}}
 		}
-		return []hint{{"enter", "open"}, {"p", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"n", "download"}, {"/", "filter"}}
+		return []hint{{"enter", "open"}, {"p", "play"}, {"a", "queue"}, {"e", "edit tags"}, {"s", "sync"}, {"x", "delete"}, {"n", "download"}, {"/", "filter"}}
 	case Playing:
 		return []hint{{"space", "pause"}, {"enter", "play"}, {"</>", "skip"}, {"←/→", "seek"}, {"x", "remove"}, {"shift+↑/↓", "move"}}
 	case Downloads:

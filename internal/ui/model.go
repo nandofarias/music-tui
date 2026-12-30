@@ -2,6 +2,7 @@ package ui
 
 import (
 	"cmp"
+	"errors"
 	"io"
 	"slices"
 	"strings"
@@ -59,6 +60,7 @@ type Options struct {
 	Cell      func() float64
 	Out       io.Writer
 	Reveal    func(path string) error
+	Trash     func(paths ...string) error
 	Eject     func(mount string) error
 	Frozen    bool
 }
@@ -140,6 +142,9 @@ func New(o Options) Model {
 	if o.Reveal == nil {
 		o.Reveal = func(string) error { return nil }
 	}
+	if o.Trash == nil {
+		o.Trash = func(...string) error { return errors.New("no trash here") }
+	}
 	if o.Cell == nil {
 		o.Cell = func() float64 { return 2 }
 	}
@@ -181,6 +186,11 @@ type (
 		err   error
 	}
 	ejectedMsg struct{ err error }
+	trashedMsg struct {
+		name string
+		gone map[string]bool
+		err  error
+	}
 	deletedMsg struct {
 		name string
 		err  error

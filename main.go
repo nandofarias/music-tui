@@ -26,6 +26,20 @@ func reveal(path string) error {
 	return exec.Command("xdg-open", filepath.Dir(path)).Run()
 }
 
+func trash(paths ...string) error {
+	name, args := "gio", append([]string{"trash", "--"}, paths...)
+	if runtime.GOOS == "darwin" {
+		name, args = "/usr/bin/trash", append([]string{"-s"}, paths...)
+	}
+	if _, err := exec.LookPath(name); err != nil {
+		return fmt.Errorf("%s is not installed", name)
+	}
+	if out, err := exec.Command(name, args...).CombinedOutput(); err != nil {
+		return fmt.Errorf("%s: %w %s", name, err, strings.TrimSpace(strings.SplitN(string(out), "\n", 2)[0]))
+	}
+	return nil
+}
+
 func eject(mount string) error {
 	cmd := exec.Command("umount", mount)
 	if runtime.GOOS == "darwin" {
@@ -63,6 +77,7 @@ func run() error {
 		Out:       os.Stdout,
 		Reveal:    reveal,
 		Eject:     eject,
+		Trash:     trash,
 	})
 	last, err := tea.NewProgram(model, tea.WithAltScreen()).Run()
 	if m, ok := last.(ui.Model); ok {

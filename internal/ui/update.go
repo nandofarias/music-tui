@@ -93,6 +93,8 @@ func (m *Model) handle(msg tea.Msg) tea.Cmd {
 			note = m.fail(msg.err.Error())
 		}
 		return tea.Batch(note, m.scan())
+	case trashedMsg:
+		return m.trashed(msg)
 	case deletedMsg:
 		m.devLoading = true
 		note := m.say("deleted " + msg.name + " from the Echo Mini")
@@ -616,27 +618,34 @@ func (m *Model) move(by int) tea.Cmd {
 	return m.serial.do(func() error { return m.opts.Player.Move(from, to) }, playerPeek{})
 }
 
+func (m *Model) dequeue(i int) tea.Cmd {
+	if i >= len(m.queue) {
+		return nil
+	}
+	if len(m.queue) == 1 {
+		return m.clearQueue()
+	}
+	m.queue = slices.Delete(slices.Clone(m.queue), i, i+1)
+	switch {
+	case i < m.at:
+		m.at--
+	case i == m.at:
+		m.resume = 0
+		m.at = min(m.at, len(m.queue)-1)
+	}
+	if !m.live {
+		return nil
+	}
+	p := m.opts.Player
+	return m.serial.do(func() error { return p.Remove(i) }, playerPeek{})
+}
+
 func (m *Model) remove() tea.Cmd {
 	switch m.tab {
 	case Playing:
-		i := m.cursor[Playing]
-		if i >= len(m.queue) {
-			return nil
-		}
-		if len(m.queue) == 1 {
-			return m.clearQueue()
-		}
-		m.queue = slices.Delete(slices.Clone(m.queue), i, i+1)
-		switch {
-		case i < m.at:
-			m.at--
-		case i == m.at:
-			m.resume = 0
-			m.at = min(m.at, len(m.queue)-1)
-		}
-		if m.live {
-			return m.serial.do(func() error { return m.opts.Player.Remove(i) }, playerPeek{})
-		}
+		return m.dequeue(m.cursor[Playing])
+	case Library:
+		return m.trash()
 	case Downloads:
 		if j, ok := m.selectedJob(); ok {
 			if j.Phase.Active() {
