@@ -11,6 +11,7 @@ import (
 	"github.com/nandofarias/music-tui/internal/library"
 	"github.com/nandofarias/music-tui/internal/metadata"
 	"github.com/nandofarias/music-tui/internal/player"
+	echoSync "github.com/nandofarias/music-tui/internal/sync"
 )
 
 type mode int
@@ -27,15 +28,21 @@ type node struct {
 }
 
 type model struct {
-	nodes     []node
-	cursor    int
-	expanded  map[string]bool
-	artists   []library.Artist
-	mode      mode
-	editField int // 0=title, 1=artist, 2=album artist, 3=album, 4=year
-	editValue string
-	editTrack *library.Track
-	player    *player.Player
+	nodes      []node
+	cursor     int
+	expanded   map[string]bool
+	artists    []library.Artist
+	mode       mode
+	editField  int // 0=title, 1=artist, 2=album artist, 3=album, 4=year
+	editValue  string
+	editTrack  *library.Track
+	player     *player.Player
+	syncStatus string
+	syncing    bool
+}
+
+type syncDoneMsg struct {
+	err error
 }
 
 type tickMsg time.Time
@@ -133,9 +140,19 @@ var (
 )
 
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg.(type) {
+	switch msg := msg.(type) {
 	case tickMsg:
 		return m, tickCmd()
+	case syncDoneMsg:
+		m.syncing = false
+		if msg.err != nil {
+			m.syncStatus = fmt.Sprintf("Sync failed: %s", msg.err)
+		} else {
+			m.syncStatus = "Sync complete! ✅"
+		}
+		return m, nil
+	default:
+		_ = msg
 	}
 
 	if m.mode == modeEdit {
@@ -238,6 +255,44 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					m.nodes = buildNodes(m.artists, m.expanded)
 				}
 			}
+		case "s":
+			if m.syncing {
+				m.syncStatus = "Already syncing, wait..."
+				break
+			}
+			if m.cursor < len(m.nodes) {
+				n := m.nodes[m.cursor]
+				if n.depth == 1 {
+					if !echoSync.IsMounted() {
+						m.syncStatus = "Echo Mini not mounted!"
+						break
+					}
+					var artistName string
+					for i := m.cursor - 1; i >= 0; i-- {
+						if m.nodes[i].depth == 0 {
+							artistName = m.nodes[i].label
+							break
+						}
+					}
+					for _, a := range m.artists {
+						if a.Name == artistName {
+							for _, al := range a.Albums {
+								if al.Name == n.label {
+									m.syncing = true
+									m.syncStatus = fmt.Sprintf("Syncing %s...", al.Name)
+									artist := artistName
+									album := al
+									return m, func() tea.Msg {
+										err := echoSync.SyncAlbum(artist, album, nil)
+										return syncDoneMsg{err: err}
+									}
+								}
+							}
+							break
+						}
+					}
+				}
+			}
 		}
 	}
 	return m, nil
@@ -327,9 +382,14 @@ func (m model) View() string {
 			fmt.Sprintf("%s %s - %s  [%s / %s]", icon, m.player.Artist, m.player.Title, pos, dur)))
 		b.WriteString("\n")
 	}
+	if m.syncStatus != "" {
+		b.WriteString("\n")
+		b.WriteString(nowPlayingStyle.Render("🔄 " + m.syncStatus))
+		b.WriteString("\n")
+	}
 
 	b.WriteString("\n")
-	b.WriteString(helpStyle.Render("j/k navigate • enter play • space pause • e edit • q quit"))
+	b.WriteString(helpStyle.Render("j/k navigate • enter play • space pause • e edit • s sync album • q quit"))
 	b.WriteString("\n")
 	return b.String()
 }
