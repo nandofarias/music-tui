@@ -140,4 +140,4 @@ Built with [Bubble Tea](https://github.com/charmbracelet/bubbletea), [Lip Gloss]
 
 ## License
 
-MIT
+[MIT](LICENSE)
