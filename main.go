@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -23,6 +24,18 @@ func reveal(path string) error {
 		return exec.Command("open", "-R", path).Run()
 	}
 	return exec.Command("xdg-open", filepath.Dir(path)).Run()
+}
+
+func eject(mount string) error {
+	cmd := exec.Command("umount", mount)
+	if runtime.GOOS == "darwin" {
+		cmd = exec.Command("diskutil", "eject", mount)
+	}
+	out, err := cmd.CombinedOutput()
+	if text := strings.Join(strings.Fields(string(out)), " "); err != nil && text != "" {
+		return errors.New(text)
+	}
+	return err
 }
 
 func run() error {
@@ -48,6 +61,7 @@ func run() error {
 		Images:    cover.Detect(config.Images, os.Getenv),
 		Out:       os.Stdout,
 		Reveal:    reveal,
+		Eject:     eject,
 	})
 	last, err := tea.NewProgram(model, tea.WithAltScreen()).Run()
 	if m, ok := last.(ui.Model); ok {

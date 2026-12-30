@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -254,6 +255,35 @@ func TestSyncSaysWhyItCannot(t *testing.T) {
 	r.send(deviceMsg{device: full})
 	r.keys("s")
 	r.sees("not enough space")
+}
+
+func TestEject(t *testing.T) {
+	r := newRig(t, sample(), device())
+	var calls []string
+	var result error
+	r.m.opts.Eject = func(mount string) error { calls = append(calls, mount); return result }
+	r.m.devLoading = true
+	r.keys("E")
+	r.sees("still reading the Echo Mini")
+	r.m.devLoading = false
+	r.m.syncer.running = true
+	r.keys("E")
+	r.sees("a sync is running")
+	r.m.syncer.running = false
+	if len(calls) != 0 {
+		t.Fatal("ejected while busy")
+	}
+	result = errors.New("in use")
+	r.keys("E")
+	r.sees("could not eject the Echo Mini: in use", "2.0 GB free")
+	result = nil
+	r.keys("E")
+	r.sees("safe to unplug the Echo Mini", "no Echo Mini")
+	r.keys("E")
+	r.sees("the Echo Mini is not connected")
+	if !reflect.DeepEqual(calls, []string{"/echo", "/echo"}) {
+		t.Fatalf("calls %q", calls)
+	}
 }
 
 func TestDownloadFlow(t *testing.T) {

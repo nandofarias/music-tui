@@ -58,6 +58,7 @@ type Options struct {
 	Images    cover.Mode
 	Out       io.Writer
 	Reveal    func(path string) error
+	Eject     func(mount string) error
 	Frozen    bool
 }
 
@@ -92,6 +93,7 @@ type Model struct {
 	devScanned bool
 	devLoading bool
 	devErr     error
+	ejecting   bool
 	syncer     *syncer
 
 	queue   []library.Track
@@ -136,6 +138,9 @@ func New(o Options) Model {
 	if o.Reveal == nil {
 		o.Reveal = func(string) error { return nil }
 	}
+	if o.Eject == nil {
+		o.Eject = func(string) error { return nil }
+	}
 	if o.Out == nil {
 		o.Out = io.Discard
 	}
@@ -169,6 +174,7 @@ type (
 		count int
 		err   error
 	}
+	ejectedMsg struct{ err error }
 	deletedMsg struct {
 		name string
 		err  error
@@ -231,7 +237,7 @@ func frame() tea.Cmd {
 }
 
 func (m Model) busy() bool {
-	return m.scanning || m.devLoading || m.syncer.active() || m.opts.Downloads.Active() > 0
+	return m.scanning || m.devLoading || m.ejecting || m.syncer.active() || m.opts.Downloads.Active() > 0
 }
 
 var frames = []string{"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"}

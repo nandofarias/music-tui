@@ -37,6 +37,7 @@ Press `?` for the keys of each tab.
 | `e` | edit the tags of an album or a track; `enter` saves, `esc` changes nothing |
 | `n` | download; `tab` switches between album and song |
 | `s`, `S` | sync an album, or all missing and changed ones |
+| `E` | eject the player, so it is safe to unplug |
 | `K` | stop the sync or the download |
 | `x` | remove from the queue, the list or the player |
 | `q` | quit |

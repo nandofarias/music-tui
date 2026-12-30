@@ -186,6 +186,9 @@ func (m Model) right(size int) string {
 	}
 	if m.device.Mounted {
 		text := "●"
+		if m.ejecting {
+			text = m.spin()
+		}
 		if size == 0 {
 			text += " " + echo.Bytes(m.device.Free) + " free"
 		}
@@ -358,7 +361,7 @@ func (m Model) hints() []hint {
 	if m.syncer.active() {
 		return []hint{{"K", "stop the sync"}, {"s", "sync"}, {"S", "sync all"}}
 	}
-	return []hint{{"s", "sync"}, {"S", "sync all"}, {"x", "delete"}, {"p", "play"}, {"/", "filter"}}
+	return []hint{{"s", "sync"}, {"S", "sync all"}, {"x", "delete"}, {"E", "eject"}, {"p", "play"}, {"/", "filter"}}
 }
 
 func hintBar(all []hint, room int) string {

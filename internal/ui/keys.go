@@ -47,6 +47,7 @@ var registry = []entry{
 	{id: "edit", keys: []string{"e"}, label: "e", desc: "edit tags", tabs: on(Library), group: groupTab},
 	{id: "sync", keys: []string{"s"}, label: "s", desc: "sync to the Echo Mini", tabs: on(Library, Echo), group: groupTab},
 	{id: "syncall", keys: []string{"S"}, label: "S", desc: "sync all missing and changed", tabs: on(Library, Echo), group: groupTab},
+	{id: "eject", keys: []string{"E"}, label: "E", desc: "eject the Echo Mini", tabs: every, group: groupTab},
 	{id: "retry", keys: []string{"r"}, label: "r", desc: "retry", tabs: on(Downloads), group: groupTab},
 	{id: "stop", keys: []string{"K"}, label: "K", desc: "stop", tabs: on(Library, Downloads, Echo), group: groupTab, per: map[Tab]string{
 		Library: "stop the sync", Echo: "stop the sync", Downloads: "stop the download"}},

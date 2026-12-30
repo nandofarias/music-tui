@@ -55,11 +55,18 @@ func (m *Model) handle(msg tea.Msg) tea.Cmd {
 		m.device, m.devErr, m.devScanned, m.devLoading = msg.device, msg.err, true, false
 	case mountMsg:
 		cmds := []tea.Cmd{m.watchMount()}
-		if msg.mounted != m.device.Mounted && !m.devLoading && !m.syncer.active() {
+		if msg.mounted != m.device.Mounted && !m.devLoading && !m.ejecting && !m.syncer.active() {
 			m.devLoading = true
 			cmds = append(cmds, m.scanDevice())
 		}
 		return tea.Batch(cmds...)
+	case ejectedMsg:
+		m.ejecting = false
+		if msg.err != nil {
+			return m.fail("could not eject the Echo Mini: " + msg.err.Error())
+		}
+		m.device = echo.Device{Mount: m.device.Mount}
+		return m.say("safe to unplug the Echo Mini")
 	case playerPeek:
 		m.play = m.opts.Player.State()
 	case playerMsg:
@@ -359,7 +366,12 @@ func (m *Model) do(id string) tea.Cmd {
 		}
 	case "help":
 		m.help = !m.help
+	case "eject":
+		return m.eject()
 	case "refresh":
+		if m.ejecting {
+			return m.say("ejecting the Echo Mini")
+		}
 		m.scanning, m.devLoading = true, true
 		return tea.Batch(m.say("scanning"), m.scan(), m.scanDevice())
 	case "quit":
@@ -642,6 +654,9 @@ func (m *Model) remove() tea.Cmd {
 		if m.syncer.active() {
 			return m.say("wait for the sync to finish")
 		}
+		if m.ejecting {
+			return m.say("ejecting the Echo Mini")
+		}
 		f, mount := *r.folder, m.opts.Config.Echo
 		text := fmt.Sprintf("delete %s from the Echo Mini (%s, %s)?", f.Name, plural(len(f.Tracks), "track"), echo.Bytes(f.Size))
 		if r.album == nil {
@@ -705,8 +720,26 @@ func (m *Model) startSync(albums ...library.Album) tea.Cmd {
 	return m.say("syncing " + plural(len(albums), "album"))
 }
 
+func (m *Model) eject() tea.Cmd {
+	switch {
+	case m.ejecting:
+		return nil
+	case m.syncer.active():
+		return m.say("a sync is running: wait, or stop it with K on tab 4")
+	case m.devLoading:
+		return m.say("still reading the Echo Mini, try again in a moment")
+	case !m.device.Mounted:
+		return m.say("the Echo Mini is not connected")
+	}
+	m.ejecting = true
+	eject, mount := m.opts.Eject, m.opts.Config.Echo
+	return tea.Batch(m.say("ejecting the Echo Mini"), func() tea.Msg { return ejectedMsg{eject(mount)} })
+}
+
 func (m *Model) syncReady() (tea.Cmd, bool) {
 	switch {
+	case m.ejecting:
+		return m.say("ejecting the Echo Mini"), false
 	case !m.device.Mounted && m.devLoading:
 		return m.say("still looking for the Echo Mini"), false
 	case !m.device.Mounted:
