@@ -22,7 +22,7 @@ type Request struct {
 }
 
 func (r Request) Args() []string {
-	q := strings.ReplaceAll(strings.TrimSpace(r.Query), "'", "’")
+	q := strings.TrimSpace(r.Query)
 	if u, err := url.Parse(q); err == nil && (u.Scheme == "http" || u.Scheme == "https") {
 		list := u.Query().Get("list")
 		if list != "" && !strings.HasPrefix(list, "RD") {

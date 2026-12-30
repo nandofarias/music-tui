@@ -115,7 +115,7 @@ func TestArgs(t *testing.T) {
 	}{
 		{Request{Query: " Laufey - Bewitched "}, []string{"--album", "Laufey - Bewitched"}},
 		{Request{Query: "Laufey - Goddess", Song: true}, []string{"Laufey - Goddess"}},
-		{Request{Query: "Guns N' Roses - Lies"}, []string{"--album", "Guns N’ Roses - Lies"}},
+		{Request{Query: "Guns N' Roses - Lies"}, []string{"--album", "Guns N' Roses - Lies"}},
 		{Request{Query: "https://youtube.com/playlist?list=PLx"}, []string{"--playlist", "https://www.youtube.com/playlist?list=PLx"}},
 		{Request{Query: "https://www.youtube.com/watch?v=abc&list=RDabc&start_radio=1"}, []string{"https://www.youtube.com/watch?v=abc"}},
 	} {
